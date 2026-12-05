@@ -91,3 +91,24 @@ test/                domain, auth, sms and integration tests
 `wrangler.toml` vars: `SEND_MODE` (`console` | `allowlist` | `live`), `SMS_PROVIDER`, `TEST_ALLOWLIST` (comma-separated E.164), `PUBLIC_BASE_URL`, `ACCESS_TEAM_DOMAIN`. Secrets (`wrangler secret put`): `ACCESS_AUD`, `WEBHOOK_SECRET`, `SMS_API_KEY`, `SMS_API_SECRET`. School name, sender ID, Google Place ID, quiet hours, cooldown, batch size and price per segment are edited in the admin Settings page.
 
 Deployment (not done yet) needs: a D1 database created with `--jurisdiction eu` and its id in `wrangler.toml`, a Cloudflare Access application on `/admin/*`, the secrets above, and **no** `DEV_AUTH_EMAIL`. See the go-live checklist in the architecture doc.
+
+## Real SMS with Routee (allowlist test from your laptop)
+
+1. Create an account at routee.net, top up a small amount of credit, and create an **Application**. Copy its **Application ID** and **Application Secret**.
+2. Ask Routee to approve your **sender ID** (≤ 11 characters, e.g. your school's short name) for Greece.
+3. In `.dev.vars` (git-ignored), set:
+   ```
+   SEND_MODE=allowlist
+   SMS_PROVIDER=routee
+   TEST_ALLOWLIST=+3069XXXXXXXX        # your own mobile; comma-separate more
+   SMS_API_KEY=<Application ID>
+   SMS_API_SECRET=<Application Secret>
+   ```
+4. In admin **Settings**, set the sender ID (exactly as approved) and your real Google Place ID.
+5. Add yourself under **Contacts** with consent = granted, create an event with yourself as participant, preview, approve, and trigger the sender (`/__scheduled?cron=*+*+*+*+*`).
+
+Only allowlisted numbers can receive anything in `allowlist` mode; every other parent is skipped with `not_in_allowlist`.
+
+Delivery reports are only requested when `PUBLIC_BASE_URL` is a public `https://` URL and `WEBHOOK_SECRET` is set, so from localhost a message stays `sent` (not `delivered`). That's expected until the app is deployed.
+
+Inbound "STOP" replies need a Routee virtual number and are not wired for Routee in v1; parents opt out with the `/u/…` link in the message.

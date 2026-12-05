@@ -175,6 +175,23 @@ describe('error classes', () => {
     await runSenderTick(testEnv, new Date(t0.getTime() + 60_000), { provider: p });
     expect((await one<{ status: string }>('SELECT status FROM messages WHERE campaign_id = ?', id)).status).toBe('sent');
   });
+
+  it('a non-bulk provider returning no result (ambiguous timeout) → unknown, not retried', async () => {
+    const fam = await seedFamily({ students: ['Τ'] });
+    const id = await approvedCampaign([fam]);
+    const silent: SmsProvider = {
+      name: 'silent',
+      supportsBulk: false,
+      send: async () => [],
+      parseWebhook: async () => ({ reports: [], inbound: [] }),
+    };
+    const t0 = weekdayNoonAfter(new Date());
+    await runSenderTick(testEnv, t0, { provider: silent });
+    expect((await one<{ status: string }>('SELECT status FROM messages WHERE campaign_id = ?', id)).status).toBe('unknown');
+    const p = new CountingProvider(false);
+    await runSenderTick(testEnv, new Date(t0.getTime() + 60_000), { provider: p });
+    expect(p.sends.size).toBe(0);
+  });
 });
 
 describe('send-time re-checks and lifecycle', () => {

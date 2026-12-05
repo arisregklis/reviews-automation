@@ -5,17 +5,21 @@
  *   allowlist → real provider; only TEST_ALLOWLIST numbers receive.
  *   live      → real provider; everyone allowed by the rules.
  *
- * No real provider is implemented yet (Phase 2), so allowlist/live fail clearly.
+ * Real providers: routee.
  */
 import { parseSendMode, type Env, type SendMode } from '../env';
 import { ConsoleProvider } from './console';
 import { ProviderConfigError, type SmsProvider } from './provider';
+import { RouteeProvider } from './routee';
 
 export { ConsoleProvider } from './console';
 export * from './provider';
+export { RouteeProvider } from './routee';
 
-/** Real providers, keyed by SMS_PROVIDER. Add the chosen one here in Phase 2. */
-const REAL_PROVIDERS: Record<string, (env: Env) => SmsProvider> = {};
+/** Real providers, keyed by SMS_PROVIDER. */
+const REAL_PROVIDERS: Record<string, (env: Env) => SmsProvider> = {
+  routee: (env) => RouteeProvider.fromEnv(env),
+};
 
 export function resolveSendMode(env: Env): SendMode {
   try {

@@ -190,7 +190,7 @@ async function processClaimed(
         continue;
       }
       const [res] = await safeSend(provider, [outbound(m)]);
-      results.push(res!);
+      if (res) results.push(res); // no result → marked `unknown` below (outcome ambiguous)
       if (res && !res.ok && res.errorClass === 'fatal') pausedCampaigns.add(m.campaign_id);
     }
   }

@@ -14,7 +14,9 @@ describe('resolveProvider', () => {
     expect(() => resolveProvider(env({ SEND_MODE: 'live' }))).toThrow(/needs a real SMS provider/);
   });
   it('unknown provider and unknown mode fail clearly', () => {
-    expect(() => resolveProvider(env({ SEND_MODE: 'live', SMS_PROVIDER: 'routee' }))).toThrow(/not implemented/);
+    expect(() => resolveProvider(env({ SEND_MODE: 'live', SMS_PROVIDER: 'nope' }))).toThrow(/not implemented/);
+    expect(() => resolveProvider(env({ SEND_MODE: 'live', SMS_PROVIDER: 'routee' }))).toThrow(/SMS_API_KEY/);
+    expect(resolveProvider(env({ SEND_MODE: 'allowlist', SMS_PROVIDER: 'routee', SMS_API_KEY: 'a', SMS_API_SECRET: 'b' })).name).toBe('routee');
     expect(() => resolveProvider(env({ SEND_MODE: 'yolo' }))).toThrow(/Invalid SEND_MODE/);
     expect(providerConfigProblem(env({ SEND_MODE: 'yolo' }))).toMatch(/Invalid SEND_MODE/);
   });

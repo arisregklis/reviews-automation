@@ -4,3 +4,10 @@
 # and the request is not to localhost.
 DEV_AUTH_EMAIL=dev@localhost
 WEBHOOK_SECRET=local-webhook-secret
+
+# --- Real SMS test with Routee (Phase 2). Uncomment and fill in to send to YOUR phone only. ---
+# SEND_MODE=allowlist
+# SMS_PROVIDER=routee
+# TEST_ALLOWLIST=+3069XXXXXXXX
+# SMS_API_KEY=<Routee application id>
+# SMS_API_SECRET=<Routee application secret>
