@@ -147,6 +147,7 @@ CREATE TABLE events (
   type        TEXT NOT NULL,                  -- see 3.2
   title       TEXT NOT NULL,                  -- 'Proficiency C2 results'
   exam_name   TEXT,                           -- template variable {exam}
+  teacher     TEXT,                           -- template variable {teacher}
   event_date  TEXT NOT NULL,
   notes       TEXT,
   created_by  TEXT NOT NULL,                  -- staff email from Access
@@ -243,6 +244,8 @@ CREATE TABLE audit_log (
 ```
 
 All timestamps are stored as **UTC ISO-8601**. All scheduling decisions are computed in **Europe/Athens**.
+
+> Implementation note: the migrations use `strftime('%Y-%m-%dT%H:%M:%fZ','now')` instead of `datetime('now')` as the column default, so database defaults have exactly the same format as JavaScript's `Date.toISOString()` and string comparisons stay correct.
 
 ---
 
@@ -342,7 +345,7 @@ Variables:
 | `{parent_first_name}` | Ελένη |
 | `{student_names}` | Μαρία · Μαρία και Νίκο |
 | `{exam}` | Proficiency |
-| `{teacher}` | κα Κατερίνα |
+| `{teacher}` | κα Κατερίνα (from `events.teacher`) |
 | `{school}` | (from settings, short name) |
 | `{review_link}` | `https://yourschool.gr/r/aB3kP9xQ2m` |
 | `{optout_link}` | `https://yourschool.gr/u/aB3kP9xQ2m` |
