@@ -1,11 +1,9 @@
-import { Hono } from 'hono';
+import { app, handleScheduled } from './app';
 import type { Env } from './env';
-
-const app = new Hono<{ Bindings: Env }>();
-
-app.get('/health', (c) => c.json({ ok: true }));
 
 export default {
   fetch: app.fetch,
-  async scheduled(_controller: ScheduledController, _env: Env, _ctx: ExecutionContext) {},
+  async scheduled(controller: ScheduledController, env: Env, _ctx: ExecutionContext) {
+    await handleScheduled(controller.cron, env, new Date(controller.scheduledTime));
+  },
 } satisfies ExportedHandler<Env>;
