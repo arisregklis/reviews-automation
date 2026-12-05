@@ -1,0 +1,6 @@
+# Local-only variables for `wrangler dev`. Copy to .dev.vars (git-ignored).
+# DEV_AUTH_EMAIL bypasses Cloudflare Access, and only works on localhost.
+# Never set it in production: the Worker refuses admin requests if it is set
+# and the request is not to localhost.
+DEV_AUTH_EMAIL=dev@localhost
+WEBHOOK_SECRET=local-webhook-secret

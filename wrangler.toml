@@ -1,0 +1,26 @@
+name = "reviews-automation"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Local development uses a local SQLite file under .wrangler/ (no Cloudflare account needed).
+# Before the first deploy, create the real database in the EU jurisdiction:
+#   wrangler d1 create reviews --jurisdiction eu
+# and replace database_id below.
+[[d1_databases]]
+binding = "DB"
+database_name = "reviews"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[triggers]
+# UTC: sender (every minute), reminder planner (~09:30 Athens), weekly maintenance
+crons = ["* * * * *", "30 7 * * *", "0 3 * * 1"]
+
+[vars]
+SEND_MODE = "console"           # console | allowlist | live
+SMS_PROVIDER = "console"        # console | <real provider, Phase 2>
+TEST_ALLOWLIST = ""             # comma-separated E.164 numbers, used in allowlist mode
+PUBLIC_BASE_URL = "http://localhost:8787"
+ACCESS_TEAM_DOMAIN = ""         # e.g. "yourteam.cloudflareaccess.com"
+# Secrets (wrangler secret put): SMS_API_KEY, SMS_API_SECRET, WEBHOOK_SECRET, ACCESS_AUD
+# Local-only: DEV_AUTH_EMAIL in .dev.vars

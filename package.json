@@ -1,0 +1,26 @@
+{
+  "name": "reviews-automation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Review-request SMS system for an English learning center (Cloudflare Workers + D1).",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "db:migrate": "wrangler d1 migrations apply reviews --local",
+    "db:seed": "wrangler d1 execute reviews --local --file=scripts/seed-demo.sql",
+    "db:reset": "rm -rf .wrangler/state/v3/d1 && npm run db:migrate && npm run db:seed",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "~5.9.3",
+    "vitest": "~4.1.12",
+    "wrangler": "^4.171.0"
+  }
+}
