@@ -262,6 +262,7 @@ stateDiagram-v2
     sending --> paused: Pause
     paused --> sending: Resume
     sending --> done: no queued/sending messages left
+    done --> sending: reminders planned / staff retry
     draft --> cancelled
     approved --> cancelled
     paused --> cancelled: remaining queued → cancelled
@@ -358,7 +359,7 @@ Encoding rules:
 
 The template editor shows **live character count, encoding, segments and cost per message**. It warns at more than 2 segments, and validation **fails** if `{review_link}` is missing or the rendered text exceeds 4 segments.
 
-Example (UCS-2, ~120 chars → 2 segments):
+Example (UCS-2, 144 chars → 3 segments):
 
 ```
 Συγχαρητήρια στη Μαρία για το Proficiency! Μια κριτική σας θα μας βοηθούσε πολύ: yourschool.gr/r/aB3kP9xQ2m
@@ -474,6 +475,8 @@ For each campaign in sending|done with reminder_template_id:
   → INSERT reminder message (status = 'queued')
 ```
 
+If the campaign is `done`, the planner moves it back to `sending` (and the minute sender marks it `done` again when the reminders are out), because the batch claim only picks messages of `sending` campaigns. A staff "retry failed/unknown" reopens a `done` campaign the same way.
+
 The minute sender then sends it like any other message. The UNIQUE key `(campaign_id, guardian_id, kind)` makes it impossible to send **more than one reminder**.
 
 ### 5.8 Flow F: Opt-out
@@ -542,7 +545,7 @@ Selection comes from env `SMS_PROVIDER`. Secrets are `SMS_API_KEY` (and `SMS_API
 | `allowlist` | Real | Only numbers in `TEST_ALLOWLIST` (others are `skipped: not_in_allowlist`) | First real tests with your phone and colleagues' phones |
 | `live` | Real | Everyone allowed by the rules | Production |
 
-The current mode is shown as a **coloured banner** on every admin page: grey for console, orange for allowlist, red for live. The mode is snapshotted on the campaign at approval time.
+The current mode is shown as a **coloured banner** on every admin page: grey for console, orange for allowlist, red for live. The mode is snapshotted on the campaign at approval time. If the environment's mode later differs from a campaign's snapshot, the sender pauses that campaign instead of sending (a campaign approved as a console test must never go out live).
 
 ---
 
@@ -705,7 +708,7 @@ PUBLIC_BASE_URL = "https://yourschool.gr"
 | Level | What | Tool |
 |---|---|---|
 | Unit | `rules`, `segments`, `phone`, `schedule`, `render`. Every skip reason, sibling merging, GSM-7 vs UCS-2 edge cases, DST boundaries. | Vitest |
-| Integration | Full flows in the Workers runtime with local D1: import → event → preview → approve → cron tick → webhook → click → reminder. Idempotency: two concurrent ticks never double-send. | Vitest + `@cloudflare/vitest-pool-workers` |
+| Integration | Full flows in the Workers runtime with local D1: import → event → preview → approve → cron tick → webhook → click → reminder. Idempotency: two concurrent ticks never double-send. | Vitest + `@cloudflare/vitest-plugin` (the renamed `@cloudflare/vitest-pool-workers`) |
 | Manual (console) | Click through the admin UI with seed data | `wrangler dev` |
 | Manual (allowlist) | Real SMS to 2–3 staff phones: Greek characters render, the link opens Google, DLR arrives, opt-out works | Production deploy in `allowlist` mode |
 
