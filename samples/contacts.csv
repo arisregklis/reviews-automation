@@ -1,0 +1,8 @@
+student_full_name,student_first_name,level,guardian_full_name,guardian_first_name,guardian_phone,consent,consent_source
+Δανάη Αλεξίου,Δανάη,B2,Ρένα Αλεξίου,Ρένα,691 000 0010,yes,enrollment_form
+Μάριος Αλεξίου,Μάριε,C1,Ρένα Αλεξίου,Ρένα,+30 6910000010,yes,enrollment_form
+Στέλιος Παππάς,Στέλιο,C2,Αντώνης Παππάς,Αντώνη,0030 691 000 0020,ναι,verbal
+Φωτεινή Σταύρου,Φωτεινή,B1,Χαρά Σταύρου,Χαρά,6910000030,no,
+"Ζωή Λαμπράκη, Jr",Ζωή,A2,Ματίνα Λαμπράκη,Ματίνα,(+30) 691-000-0040,yes,enrollment_form
+Πέτρος Ραφαήλ,Πέτρο,B2,Ηλίας Ραφαήλ,Ηλία,210 123 4567,yes,enrollment_form
+Ορέστης Κάππος,Ορέστη,C2,,,6910000050,yes,
